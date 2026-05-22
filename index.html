@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Fisika: Speed, Distance, Time</title>
+    <style>
+        /* CSS: Desain Tampilan */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box; /* Agar padding tidak memecah layout */
+            font-size: 16px;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 5px rgba(0,123,255,0.3);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-radius: 8px;
+            display: none; /* Default disembunyikan */
+        }
+
+        .result-text {
+            font-size: 18px;
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        .formula-display {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🧮 Kalkulator Fisika</h2>
+    
+    <!-- Pilihan Mode Kalkulasi -->
+    <label for="calcType">Saya ingin menghitung:</label>
+    <select id="calcType" onchange="updateLabels()">
+        <option value="speed">Kecepatan (v)</option>
+        <option value="distance">Jarak (s)</option>
+        <option value="time">Waktu (t)</option>
+    </select>
+
+    <!-- Input Dinamis -->
+    <div id="inputGroup1">
+        <label id="label1">Jarak Tempuh (s):</label>
+        <input type="number" id="val1" placeholder="Contoh: 100" step="any">
+    </div>
+
+    <div id="inputGroup2">
+        <label id="label2">Waktu Tempuh (t):</label>
+        <input type="number" id="val2" placeholder="Contoh: 20" step="any">
+    </div>
+
+    <button onclick="calculate()">Hitung Sekarang</button>
+
+    <!-- Hasil -->
+    <div class="result-box" id="resultBox">
+        <div class="result-text" id="resultText">Hasil: -</div>
+        <div class="formula-display" id="formulaText"></div>
+    </div>
+</div>
+
+<script>
+    // JavaScript: Logika Perhitungan
+
+    function updateLabels() {
+        // Mengubah labelinput berdasarkan pilihan dropdown
+        const type = document.getElementById('calcType').value;
+        const label1 = document.getElementById('label1');
+        const label2 = document.getElementById('label2');
+        const inp1 = document.getElementById('val1');
+        const inp2 = document.getElementById('val2');
+
+        // Reset error display
+        document.getElementById('resultBox').style.display = 'none';
+        inp1.value = '';
+        inp2.value = '';
+
+        if (type === 'speed') {
+            // Menghitung Kecepatan (v = s / t)
+            label1.innerText = "Jarak Tempuh (s) dalam Meter:";
+            label2.innerText = "Waktu Tempuh (t) dalam Detik:";
+            inp1.placeholder = "Masukkan Jarak (m)";
+            inp2.placeholder = "Masukkan Waktu (s)";
+        } else if (type === 'distance') {
+            // Menghitung Jarak (s = v * t)
+            label1.innerText = "Kecepatan (v) dalam m/s:";
+            label2.innerText = "Waktu Tempuh (t) dalam Detik:";
+            inp1.placeholder = "Masukkan Kecepatan (m/s)";
+            inp2.placeholder = "Masukkan Waktu (s)";
+        } else if (type === 'time') {
+            // Menghitung Waktu (t = s / v)
+            label1.innerText = "Jarak Tempuh (s) dalam Meter:";
+            label2.innerText = "Kecepatan (v) dalam m/s:";
+            inp1.placeholder = "Masukkan Jarak (m)";
+            inp2.placeholder = "Masukkan Kecepatan (m/s)";
+        }
+    }
+
+    function calculate() {
+        const type = document.getElementById('calcType').value;
+        const val1 = parseFloat(document.getElementById('val1').value);
+        const val2 = parseFloat(document.getElementById('val2').value);
+        const resultBox = document.getElementById('resultBox');
+        const resultText = document.getElementById('resultText');
+        const formulaText = document.getElementById('formulaText');
+
+        // Validasi Input Kosong
+        if (isNaN(val1) || isNaN(val2)) {
+            resultText.style.color = "red";
+            resultText.innerText = "Mohon isi kedua angka dengan benar!";
+            resultBox.style.display = "block";
+            return;
+        }
+
+        let result = 0;
+        let unit = "";
+
+        // Logika Perhitungan
+        if (type === 'speed') {
+            // v = s / t
+            if (val2 === 0) {
+                alert("Waktu tidak boleh 0 (nol)!");
+                return;
+            }
+            result = val1 / val2;
+            unit = "m/s";
+            formulaText.innerText = "Rumus: v = s ÷ t";
+        } else if (type === 'distance') {
+            // s = v * t
+            result = val1 * val2;
+            unit = "meter";
+            formulaText.innerText = "Rumus: s = v × t";
+        } else if (type === 'time') {
+            // t = s / v
+            if (val2 === 0) {
+                alert("Kecepatan tidak boleh 0 (nol)!");
+                return;
+            }
+            result = val1 / val2;
+            unit = "detik";
+            formulaText.innerText = "Rumus: t = s ÷ v";
+        }
+
+        // Tampilkan Hasil
+        resultText.style.color = "#28a745";
+        //Membatasi 2 angka di belakang koma
+        resultText.innerText = "Hasil: " + result.toFixed(2) + " " + unit;
+        resultBox.style.display = "block";
+    }
+
+    // Jalankan fungsi saat halaman pertama kali dibuka
+    updateLabels();
+</script>
+
+</body>
+</html>
